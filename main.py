@@ -1,22 +1,35 @@
 import pandas as pd
 
-# Load Formula 1 datasets
-races = pd.read_csv("F1 Prediction data Folder/Formula1_2026Season_RaceResults.csv")
+## Section 1 Loading Formula 1 datasets
 
-qualifying = pd.read_csv("F1 Prediction data Folder/Formula1_2026Season_QualifyingResults.csv")
+# Folder containing the datasets
+folder = "F1 Prediction data Folder/"
 
-sprints = pd.read_csv("F1 Prediction data Folder/Formula1_2026Season_SprintResults.csv")
+# Load race results from each season
+races_2022 = pd.read_csv(folder + "Formula1_2022season_raceResults.csv")
+races_2023 = pd.read_csv(folder + "Formula1_2023season_raceResults.csv")
+races_2024 = pd.read_csv(folder + "Formula1_2024season_raceResults.csv")
+races_2025 = pd.read_csv(folder + "Formula1_2025Season_RaceResults.csv")
+races_2026 = pd.read_csv(folder + "Formula1_2026Season_RaceResults.csv")
 
-# Display the first five rows of race results
-print("RACE RESULTS:")
-print(races.head())
+# Add the season to each dataset
+races_2022["Year"] = 2022
+races_2023["Year"] = 2023
+races_2024["Year"] = 2024
+races_2025["Year"] = 2025
+races_2026["Year"] = 2026
 
-# Display available columns
-print("\nCOLUMNS:")
-print(races.columns)
+# Combine all seasons into one dataset
+races = pd.concat(
+    [races_2022, races_2023, races_2024, races_2025, races_2026],
+    ignore_index=True)
 
 # Display total number of entries
-print("\nTotal race entries:", len(races))
+print("/nTOTAL RACE ENTRIES:", len(races))
+
+# Display number of entries for each season
+print("/nRACE ENTRIES BY YEAR:")
+print(races.groupby("Year").size())
 
 ## Section 2 Taking a look at the data from the files
 
@@ -102,3 +115,31 @@ driver_results = driver_results.sort_values(
 
 print("\nTOP 5 FINISHING PERCENTAGE BY DRIVER:")
 print(driver_results.to_string())
+
+## Section 6 Looking at circuit performance
+
+# Calculate top-5 finishes by track
+track_results = races.groupby("Track")["Top5"].agg(
+    ["sum", "count", "mean"]
+)
+
+# Convert to percentages
+track_results["Percentage"] = (
+    track_results["mean"] * 100
+).round(2)
+
+print("\nTOP 5 FINISHING PERCENTAGE BY TRACK:")
+print(track_results[["sum", "count", "Percentage"]])
+
+# Compare starting position groups at each track
+track_grid = races.groupby(
+    ["Track", "Grid Group"], observed=True
+)["Top5"].agg(["sum", "count", "mean"])
+
+# Convert to percentages
+track_grid["Percentage"] = (
+    track_grid["mean"] * 100
+).round(2)
+
+print("\nTOP 5 FINISHES BY TRACK AND STARTING POSITION:")
+print(track_grid[["sum", "count", "Percentage"]].to_string())
