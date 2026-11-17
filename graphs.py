@@ -2,9 +2,26 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
 
+folder = "F1 Prediction data Folder/"
+
+races_2022 = pd.read_csv(folder + "Formula1_2022season_raceResults.csv")
+races_2023 = pd.read_csv(folder + "Formula1_2023season_raceResults.csv")
+races_2024 = pd.read_csv(folder + "Formula1_2024season_raceResults.csv")
+races_2025 = pd.read_csv(folder + "Formula1_2025Season_RaceResults.csv")
+races_2026 = pd.read_csv(folder + "Formula1_2026Season_RaceResults.csv")
+
+races_2022["Year"] = 2022
+races_2023["Year"] = 2023
+races_2024["Year"] = 2024
+races_2025["Year"] = 2025
+races_2026["Year"] = 2026
+
+races = pd.concat(
+    [races_2022, races_2023, races_2024, races_2025, races_2026],
+    ignore_index=True)
 
 
-
+####Graph 1
 ###Heatmap for the 2 drivers and 11 teams
 
 #Seasons to compare
@@ -66,7 +83,9 @@ ax.set_ylabel("Teams")
 plt.tight_layout()
 plt.show()
 
-### Heatmap, of the column of the drivers and the row of teams, Who is most likely to finish on top
+
+###Graph 2 
+###Heatmap, of the column of the drivers and the row of teams, Who is most likely to finish on top
 races = races[races["Season"].isin(seasons)].copy()
 
 #Positions to numbers
