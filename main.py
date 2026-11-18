@@ -25,10 +25,10 @@ races = pd.concat(
     ignore_index=True)
 
 # Display total number of entries
-print("/nTOTAL RACE ENTRIES:", len(races))
+print("\nTOTAL RACE ENTRIES:", len(races))
 
 # Display number of entries for each season
-print("/nRACE ENTRIES BY YEAR:")
+print("\nRACE ENTRIES BY YEAR:")
 print(races.groupby("Year").size())
 
 ## Section 2 Taking a look at the data from the files
@@ -143,3 +143,53 @@ track_grid["Percentage"] = (
 
 print("\nTOP 5 FINISHES BY TRACK AND STARTING POSITION:")
 print(track_grid[["sum", "count", "Percentage"]].to_string())
+
+### Section 7 Driver Consistency
+
+driver_consistency = races.groupby("Driver")["Position"].agg(
+    ["mean", "std","count"])
+driver_consistency.columns = ["Average_Finish","Finish_Deviation", "Race_Count"]
+driver_consistency = driver_consistency[
+    driver_consistency["Race_Count"] >= 20
+]
+driver_consistency = driver_consistency.sort_values("Finish_Deviation")
+print("\nDRIVER CONSISTENCY:")
+print(driver_consistency.round(2))
+
+## Section 8 DNF Analysis
+
+#Exclude drivers who did not start
+dnf_data = races[races["Time/Retired"] != "DNS"].copy()
+
+#Identify races that ended in DNF
+dnf_data["DNF"] = (dnf_data["Time/Retired"] == "DNF").astype(int)
+
+# DNF percentage by driver
+driver_dnf = dnf_data.groupby("Driver")["DNF"].agg(
+    ["sum", "count"])
+
+driver_dnf.columns = ["DNFs", "Total_Races"]
+
+driver_dnf["DNF_Percentage"] = (
+    driver_dnf["DNFs"] / driver_dnf["Total_Races"] * 100)
+
+driver_dnf = driver_dnf.sort_values(
+    "DNF_Percentage", ascending=False)
+
+print("\nDNF PERCENTAGE BY DRIVER:")
+print(driver_dnf.round(2))
+
+# DNF percentage by team
+team_dnf = dnf_data.groupby("Team")["DNF"].agg(
+    ["sum", "count"])
+
+team_dnf.columns = ["DNFs", "Total_Races"]
+
+team_dnf["DNF_Percentage"] = (
+    team_dnf["DNFs"] / team_dnf["Total_Races"] * 100)
+
+team_dnf = team_dnf.sort_values(
+    "DNF_Percentage", ascending=False)
+
+print("\nDNF PERCENTAGE BY TEAM:")
+print(team_dnf.round(2))
