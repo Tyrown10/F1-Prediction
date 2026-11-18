@@ -5,9 +5,9 @@ from sklearn.linear_model import LogisticRegression  # Import the Logistic Regre
 from sklearn.metrics import accuracy_score, classification_report  # Import metrics to test prediction accuracy
 from sklearn.model_selection import train_test_split  # Import function to split data for training and testing
 
-# ==========================================
+
 # 1. LOAD & PREPARE THE DATA FROM YOUR FOLDER
-# ==========================================
+
 # Use glob to find all season race results CSVs inside your data folder
 csv_files = glob.glob(
     'F1-Prediction-main/F1 Prediction data Folder/Formula1_*season_raceResults.csv'
@@ -28,18 +28,15 @@ df = pd.concat(
 
 # Note: Adjust these column names ('GridPosition', 'Position', 'Driver', 'Team')
 # if your CSV headers vary slightly. Standard datasets use grid and position columns.
-grid_col = (
-    'GridPosition' if 'GridPosition' in df.columns else 'grid'
-)  # Identify starting grid column
-pos_col = (
-    'Position' if 'Position' in df.columns else 'positionOrder'
-)  # Identify finishing position column
-driver_col = (
-    'Driver' if 'Driver' in df.columns else 'driver'
-)  # Identify driver column
-team_col = (
-    'Team' if 'Team' in df.columns else 'team'
-)  # Identify constructor/team column
+# Define the correct column names from our CSV files
+grid_col = 'Starting Grid'
+pos_col = 'Position'
+driver_col = 'Driver'
+team_col = 'Team'
+
+# Convert starting grid and finishing positions into numbers
+df[grid_col] = pd.to_numeric(df[grid_col], errors='coerce')
+df[pos_col] = pd.to_numeric(df[pos_col], errors='coerce')
 
 # Filter out rows where grid position is 0 or missing (e.g., pit lane starts)
 df = df[df[grid_col] > 0].copy()  # Keep only valid starting slots (1-20)
@@ -49,9 +46,9 @@ df['top_5'] = (df[pos_col] <= 5).astype(
     int
 )  # Convert condition into binary integers (1 or 0)
 
-# ==========================================
+
 # 2. BASELINE: HISTORICAL PROBABILITIES
-# ==========================================
+
 # Group data by starting grid position and compute the percentage of Top 5 finishes
 historical_probs = (
     df.groupby(grid_col)['top_5'].mean().reset_index()
@@ -64,9 +61,9 @@ historical_probs.columns = [
 print('--- Historical Top 5 Probability by Starting Grid Position ---')
 print(historical_probs.head(5))  # Print baseline probabilities for front row spots
 
-# ==========================================
+
 # 3. ADVANCED MODEL: LOGISTIC REGRESSION (GRID + DRIVER + TEAM)
-# ==========================================
+
 # Define features to use: grid position, driver identity, and constructor team identity
 features = [grid_col, driver_col, team_col]
 
@@ -91,9 +88,9 @@ log_reg.fit(
     X_train, y_train
 )  # Model learns relationships between grid/driver/team and finishing Top 5
 
-# ==========================================
+
 # 4. EVALUATE & TEST PREDICTIONS
-# ==========================================
+
 # Predict binary outcomes (0 or 1) on the unseen test set
 y_pred = log_reg.predict(
     X_test
