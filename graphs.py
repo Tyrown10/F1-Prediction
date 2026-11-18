@@ -63,7 +63,7 @@ for i, team in enumerate(teams):
 
 fig, ax = plt.subplots(figsize=(12, 9))
 
-im = ax.imshow(heatmap,cmap="RdYlGn", vmin=0, vmax=100, aspect="auto")
+im = ax.imshow(heatmap,cmap="Blues", vmin=0, vmax=100, aspect="auto")
 
 #Labeling column and rows
 
@@ -77,7 +77,14 @@ ax.set_yticklabels(teams)
 for i in range(len(teams)):
     for j in range(2):
         if not np.isnan(heatmap[i, j]):
-            ax.text(j, i, f"{driver_names[i, j]}\n{heatmap[i, j]:.1f}%", ha="center", va="center", color="black")
+
+            #White txt for blue, black for light blue
+            if heatmap[i, j] >= 50:
+                text_color = "white"
+            else: 
+                text_color = "black"
+
+            ax.text(j, i, f"{driver_names[i, j]}\n{heatmap[i, j]:.1f}%", ha="center", va="center", color=text_color)
 
 cbar = ax.figure.colorbar(im, ax=ax)
 cbar.set_label("Historical Top 5 Finish Percentage (%)")
