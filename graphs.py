@@ -1,3 +1,4 @@
+from matplotlib.colors import LinearSegmentedColormap
 import pandas as pd 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -256,3 +257,177 @@ plt.show()
 print(driver_avg[
     ["Driver", "Team", "Starting Grid", "Position", "Change"]
 ])
+
+
+###Graph 3, circuits and teams, average finishing position
+
+
+### Graph 3: Teams and Consistent Circuits
+
+# Separate copy of the original race data
+races3 = races.copy()
+
+# Standardize team names
+team_names = {
+    "Alfa Romeo": "Sauber",
+    "Kick Sauber": "Sauber",
+    "Alfa Romeo F1 Team Stake": "Sauber",
+    "RB": "Racing Bulls",
+    "AlphaTauri": "Racing Bulls",
+    "Visa Cash App RB": "Racing Bulls"
+}
+
+races3["Team"] = races3["Team"].replace(team_names)
+
+# Check the track column
+print("Available columns:", races3.columns.tolist())
+
+# Find tracks appearing in every selected season
+track_years = races3.groupby("Track")["Year"].nunique()
+
+consistent_tracks = track_years[
+    track_years == len(Seasons)
+].index
+
+# Keep only consistent tracks
+races3 = races3[
+    races3["Track"].isin(consistent_tracks)
+].copy()
+
+print("Consistent tracks:")
+print(consistent_tracks.tolist())
+
+# Mark Top 5 finishes
+races3["Top5"] = races3["Position"].between(1, 5).astype(int)
+
+# Calculate Top 5 percentages by team and track
+team_stats = (
+    races3.groupby(["Team", "Track"])["Top5"]
+    .mean()
+    .reset_index()
+)
+
+team_stats["Top5_Percent"] = (
+    team_stats["Top5"] * 100
+)
+
+# Create heatmap table
+heatmap3 = team_stats.pivot(
+    index="Team",
+    columns="Track",
+    values="Top5_Percent"
+)
+
+# Rank teams by overall Top 5 percentage
+team_ranking = (
+    races3.groupby("Team")["Top5"]
+    .mean()
+    .sort_values(ascending=False)
+)
+
+heatmap3 = heatmap3.reindex(team_ranking.index)
+
+# Plot heatmap
+fig3, ax3 = plt.subplots(figsize=(19, 9))
+
+im3 = ax3.imshow(
+    heatmap3,
+    cmap="RdYlGn",
+    vmin=0,
+    vmax=100,
+    aspect="auto"
+)
+
+ax3.set_xticks(range(len(heatmap3.columns)))
+ax3.set_xticklabels(
+    heatmap3.columns,
+    rotation=45,
+    ha="right"
+)
+
+ax3.set_yticks(range(len(heatmap3.index)))
+ax3.set_yticklabels(heatmap3.index)
+
+# Show percentages
+for i in range(len(heatmap3.index)):
+    for j in range(len(heatmap3.columns)):
+
+        value = heatmap3.iloc[i, j]
+
+        if pd.notna(value):
+            text_color = "white" if value >= 75 else "black"
+
+            ax3.text(
+                j, i, f"{value:.0f}%",
+                ha="center",
+                va="center",
+                fontsize=8,
+                color=text_color
+            )
+
+cbar3 = fig3.colorbar(im3, ax=ax3)
+cbar3.set_label("Top 5 Finish Percentage (%)")
+
+ax3.set_title(
+    f"F1 Team Performance at Consistent Circuits "
+    f"({min(Seasons)}-{max(Seasons)})"
+)
+
+ax3.set_xlabel("Circuits")
+ax3.set_ylabel("Teams")
+
+plt.tight_layout()
+
+
+### Graph 4: Overall Team Performance Bar Chart
+
+# Use the same team ranking from Graph 3
+team_percent = team_ranking * 100
+
+fig4, ax4 = plt.subplots(figsize=(12, 8))
+
+# White to dark blue color scheme
+colors = plt.cm.Blues(
+    np.linspace(0.35, 0.95, len(team_percent))
+)
+
+bars = ax4.barh(
+    team_percent.index,
+    team_percent.values,
+    color=colors
+)
+
+# Best team at the top
+ax4.invert_yaxis()
+
+# Add percentages to bars
+for bar, value in zip(bars, team_percent.values):
+
+    ax4.text(
+        bar.get_width() + 1,
+        bar.get_y() + bar.get_height() / 2,
+        f"{value:.1f}%",
+        va="center",
+        fontsize=10
+    )
+
+ax4.set_xlabel("Historical Top 5 Finish Percentage (%)")
+ax4.set_ylabel("F1 Teams")
+
+ax4.set_title(
+    f"F1 Team Performance Across Consistent Circuits "
+    f"({min(Seasons)}-{max(Seasons)})"
+)
+
+ax4.set_xlim(0, 110)
+ax4.grid(axis="x", linestyle="--", alpha=0.3)
+ax4.set_axisbelow(True)
+
+plt.tight_layout()
+
+# Display both graphs
+plt.show()
+
+# Print team rankings
+print("Team Rankings:")
+print((team_ranking * 100).round(2))
