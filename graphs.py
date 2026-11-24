@@ -246,7 +246,7 @@ ax2.plot([], [], color="green",
 ax2.plot([], [], color="red",
          linewidth=3, label="Positions Lost")
 
-ax2.legend(loc="lower right")
+ax2.legend(loc="lower left")
 
 ax2.grid(axis="x", linestyle="--", alpha=0.3)
 
@@ -400,7 +400,7 @@ counts3 = counts3.reindex(
 # Plot heatmap
 fig3, ax3 = plt.subplots(figsize=(19, 9))
 
-cmap3 = plt.get_cmap("RdYlGn").copy()
+cmap3 = plt.get_cmap("Purples").copy()
 cmap3.set_bad("lightgray")
 
 im3 = ax3.imshow(
@@ -432,7 +432,7 @@ for i in range(len(heatmap3.index)):
         if pd.notna(value):
 
             text_color = (
-                "white" if value >= 75 or value <= 15
+                "white" if value >= 65
                 else "black"
             )
 
