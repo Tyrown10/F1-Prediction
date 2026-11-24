@@ -262,53 +262,111 @@ print(driver_avg[
 ###Graph 3, circuits and teams, average finishing position
 
 
-### Graph 3: Teams and Consistent Circuits
+### Graph 3: Consistent Teams and Circuits (2022-2026)
 
 # Separate copy of the original race data
 races3 = races.copy()
 
+# Select seasons
+Seasons = [2022, 2023, 2024, 2025, 2026]
+
+races3 = races3[
+    races3["Year"].isin(Seasons)
+].copy()
+
 # Standardize team names
-team_names = {
-    "Alfa Romeo": "Sauber",
-    "Kick Sauber": "Sauber",
-    "Alfa Romeo F1 Team Stake": "Sauber",
-    "RB": "Racing Bulls",
-    "AlphaTauri": "Racing Bulls",
-    "Visa Cash App RB": "Racing Bulls"
-}
+def clean_team(team):
+    team = str(team).lower().strip()
 
-races3["Team"] = races3["Team"].replace(team_names)
+    if "red bull racing" in team:
+        return "Red Bull"
 
-# Check the track column
-print("Available columns:", races3.columns.tolist())
+    elif "racing bulls" in team or "alphatauri" in team or team.startswith("rb "):
+        return "Racing Bulls"
 
-# Find tracks appearing in every selected season
-track_years = races3.groupby("Track")["Year"].nunique()
+    elif "mclaren" in team:
+        return "McLaren"
+
+    elif "aston martin" in team:
+        return "Aston Martin"
+
+    elif "alpine" in team:
+        return "Alpine"
+
+    elif "sauber" in team or "alfa romeo" in team or "audi" in team:
+        return "Sauber / Audi"
+
+    elif "williams" in team:
+        return "Williams"
+
+    elif "haas" in team:
+        return "Haas"
+
+    elif "mercedes" in team:
+        return "Mercedes"
+
+    elif "ferrari" in team:
+        return "Ferrari"
+
+    elif "cadillac" in team:
+        return "Cadillac"
+
+    return str(team)
+
+races3["Team"] = races3["Team"].apply(clean_team)
+
+# Find teams appearing in every season
+team_years = (
+    races3.groupby("Team")["Year"]
+    .nunique()
+)
+
+consistent_teams = team_years[
+    team_years == len(Seasons)
+].index
+
+print("Consistent teams:")
+print(consistent_teams.tolist())
+
+# Find circuits appearing in every season
+track_years = (
+    races3.groupby("Track")["Year"]
+    .nunique()
+)
 
 consistent_tracks = track_years[
     track_years == len(Seasons)
 ].index
 
-# Keep only consistent tracks
+print("Consistent circuits:")
+print(consistent_tracks.tolist())
+
+# Keep only consistent teams and circuits
 races3 = races3[
+    races3["Team"].isin(consistent_teams) &
     races3["Track"].isin(consistent_tracks)
 ].copy()
 
-print("Consistent tracks:")
-print(consistent_tracks.tolist())
+# Convert finishing positions to numeric
+races3["Position"] = pd.to_numeric(
+    races3["Position"],
+    errors="coerce"
+)
 
 # Mark Top 5 finishes
-races3["Top5"] = races3["Position"].between(1, 5).astype(int)
+races3["Top5"] = (
+    races3["Position"].between(1, 5)
+).astype(int)
 
-# Calculate Top 5 percentages by team and track
+# Calculate Top 5 percentages and race counts
 team_stats = (
     races3.groupby(["Team", "Track"])["Top5"]
-    .mean()
+    .agg(["mean", "count"])
     .reset_index()
 )
 
 team_stats["Top5_Percent"] = (
-    team_stats["Top5"] * 100
+    team_stats["mean"] * 100
 )
 
 # Create heatmap table
@@ -316,6 +374,13 @@ heatmap3 = team_stats.pivot(
     index="Team",
     columns="Track",
     values="Top5_Percent"
+)
+
+# Number of driver race results
+counts3 = team_stats.pivot(
+    index="Team",
+    columns="Track",
+    values="count"
 )
 
 # Rank teams by overall Top 5 percentage
@@ -327,17 +392,26 @@ team_ranking = (
 
 heatmap3 = heatmap3.reindex(team_ranking.index)
 
+counts3 = counts3.reindex(
+    index=heatmap3.index,
+    columns=heatmap3.columns
+)
+
 # Plot heatmap
 fig3, ax3 = plt.subplots(figsize=(19, 9))
 
+cmap3 = plt.get_cmap("RdYlGn").copy()
+cmap3.set_bad("lightgray")
+
 im3 = ax3.imshow(
-    heatmap3,
-    cmap="RdYlGn",
+    np.ma.masked_invalid(heatmap3.to_numpy()),
+    cmap=cmap3,
     vmin=0,
     vmax=100,
     aspect="auto"
 )
 
+# Axis labels
 ax3.set_xticks(range(len(heatmap3.columns)))
 ax3.set_xticklabels(
     heatmap3.columns,
@@ -348,35 +422,81 @@ ax3.set_xticklabels(
 ax3.set_yticks(range(len(heatmap3.index)))
 ax3.set_yticklabels(heatmap3.index)
 
-# Show percentages
+# Display percentages and race counts
 for i in range(len(heatmap3.index)):
     for j in range(len(heatmap3.columns)):
 
         value = heatmap3.iloc[i, j]
+        count = counts3.iloc[i, j]
 
         if pd.notna(value):
-            text_color = "white" if value >= 75 else "black"
+
+            text_color = (
+                "white" if value >= 75 or value <= 15
+                else "black"
+            )
 
             ax3.text(
-                j, i, f"{value:.0f}%",
+                j, i,
+                f"{value:.0f}%",
                 ha="center",
                 va="center",
                 fontsize=8,
                 color=text_color
             )
 
+        else:
+            ax3.text(
+                j, i,
+                "N/A",
+                ha="center",
+                va="center",
+                fontsize=8,
+                color="black"
+            )
+
+# Add colorbar
 cbar3 = fig3.colorbar(im3, ax=ax3)
 cbar3.set_label("Top 5 Finish Percentage (%)")
 
+# Titles
 ax3.set_title(
-    f"F1 Team Performance at Consistent Circuits "
-    f"({min(Seasons)}-{max(Seasons)})"
+    "F1 Consistent Teams at Consistent Circuits "
+    "(2022-2026)"
 )
 
 ax3.set_xlabel("Circuits")
 ax3.set_ylabel("Teams")
 
+# Add gridlines between cells
+ax3.set_xticks(
+    np.arange(-0.5, len(heatmap3.columns), 1),
+    minor=True
+)
+
+ax3.set_yticks(
+    np.arange(-0.5, len(heatmap3.index), 1),
+    minor=True
+)
+
+ax3.grid(
+    which="minor",
+    color="white",
+    linewidth=0.5,
+    alpha=0.5
+)
+
+ax3.tick_params(
+    which="minor",
+    bottom=False,
+    left=False
+)
+
 plt.tight_layout()
+plt.show()
+
+print(heatmap3.round(1))
+
 
 
 ### Graph 4: Overall Team Performance Bar Chart
