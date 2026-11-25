@@ -308,8 +308,6 @@ def clean_team(team):
     elif "ferrari" in team:
         return "Ferrari"
 
-    elif "cadillac" in team:
-        return "Cadillac"
 
     return str(team)
 
