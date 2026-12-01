@@ -10,12 +10,8 @@ from sklearn.model_selection import train_test_split  # Import function to split
 
 # Use glob to find all season race results CSVs inside your data folder
 csv_files = glob.glob(
-    'F1-Prediction-main/F1 Prediction data Folder/Formula1_*season_raceResults.csv'
-)
-
-# If running directly from inside the repository folder, you can also use this path instead:
-if not csv_files:
-  csv_files = glob.glob('F1 Prediction data Folder/Formula1_*season_raceResults.csv')
+    "F1 Prediction data Folder/Formula1_*[sS]eason_[rR]aceResults.csv")
+print("Number of CSV files loaded:", len(csv_files))
 
 # Load and combine all available season CSV files into one master DataFrame
 df_list = [pd.read_csv(file) for file in csv_files]  # Read each CSV file into a list
@@ -65,7 +61,7 @@ print(historical_probs.head(5))  # Print baseline probabilities for front row sp
 # 3. ADVANCED MODEL: LOGISTIC REGRESSION (GRID + DRIVER + TEAM)
 
 # Define features to use: grid position, driver identity, and constructor team identity
-features = [grid_col, driver_col, team_col]
+features = [grid_col, driver_col, team_col, "Track"]
 
 # One-hot encode categorical text fields (driver and team) into binary 0/1 columns
 X = pd.get_dummies(
@@ -100,10 +96,34 @@ y_pred = log_reg.predict(
 accuracy = accuracy_score(
     y_test, y_pred
 )  # Compute ratio of correct predictions
-print(f'\nModel Accuracy (Grid + Driver + Team): {accuracy:.2%}')  # Output final percentage score
+print(f'\nModel Accuracy (Grid + Driver + Team + Track): {accuracy:.2%}')  # Output final percentage score
 
 # Print detailed evaluation breakdown (Precision, Recall, F1-Score)
 print('\nClassification Report:')
 print(
     classification_report(y_test, y_pred)
-)  # Display metric report against actual race outcomes
+)
+## Custom Race Prediction
+
+def predict_race(driver, team, track, grid):
+
+    # Create a DataFrame using the user's selections
+    race_input = pd.DataFrame({
+        "Starting Grid": [grid],
+        "Driver": [driver],
+        "Team": [team],
+        "Track": [track]
+    })
+
+    # Convert text into numerical columns
+    race_input = pd.get_dummies(race_input)
+
+    # Match the columns used to train the model
+    race_input = race_input.reindex(
+        columns=X.columns, fill_value=0
+    )
+
+    # Calculate the probability of a Top 5 finish
+    probability = log_reg.predict_proba(race_input)[0][1]
+
+    return probability * 100

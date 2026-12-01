@@ -1,6 +1,5 @@
 import streamlit as st
 import stats
-import graphs
 import Base_line_starting_Grid
 
 #Page set up
@@ -82,20 +81,56 @@ elif choice == "Model Performance":
 elif choice == "Race Prediction":
 
     st.header("Race Prediction")
-    st.write("Race prediction coming soon.")
+    # Retrieve available options from the model's data
+    driver = st.selectbox(
+        "Select Driver",
+        sorted(Base_line_starting_Grid.df["Driver"].unique())
+    )
+
+    team = st.selectbox(
+        "Select Team",
+        sorted(Base_line_starting_Grid.df["Team"].unique())
+    )
+
+    track = st.selectbox(
+        "Select Circuit",
+        sorted(Base_line_starting_Grid.df["Track"].unique())
+    )
+
+    grid = st.selectbox(
+        "Starting Grid Position",
+        range(1, 23)
+    )
+
+    # Generate a prediction
+    if st.button("Predict Race Result"):
+
+        probability = Base_line_starting_Grid.predict_race(
+            driver, team, track, grid
+        )
+
+        st.metric(
+            "Predicted Top-5 Probability",
+            f"{probability:.2f}%"
+        )
+
+        if probability >= 50:
+            st.success("Predicted to finish in the Top 5.")
+        else:
+            st.warning("Predicted to finish outside the Top 5.")
 
 elif choice == "Graphs":
 
     st.header("F1 Historical Performance")
 
     st.subheader("Driver and Team Heatmap")
-    st.pyplot(graphs.fig, clear_figure=False)
+    st.image("figures/driver_heatmap.png")
 
     st.subheader("Starting vs Finishing Position")
-    st.pyplot(graphs.fig2, clear_figure=False)
+    st.image("figures/starting_vs_finishing.png")
 
     st.subheader("Team and Circuit Heatmap")
-    st.pyplot(graphs.fig3, clear_figure=False)
+    st.image("figures/circuit_heatmap.png")
 
     st.subheader("Overall Team Performance")
-    st.pyplot(graphs.fig4, clear_figure=False)
+    st.image("figures/team_performance.png")
