@@ -567,3 +567,5 @@ if __name__ == "__main__":
     print("Team Rankings:")
 
     print((team_ranking * 100).round(2))
+
+    plt.show()
