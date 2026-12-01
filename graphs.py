@@ -101,7 +101,7 @@ ax.set_ylabel("Teams")
 plt.tight_layout()
 plt.show()
 
-print(driver_stats)
+
 
 
 ###Graph 2 Dumbbel graph, starting and finishing positions, gained or lost
@@ -165,7 +165,7 @@ driver_avg = driver_avg.sort_values(
     ["Team", "Driver"]
 ).reset_index(drop=True)
 
-print("Number of drivers:", len(driver_avg))
+
 
 # Create graph
 fig2, ax2 = plt.subplots(figsize=(14, 12))
@@ -253,10 +253,8 @@ ax2.grid(axis="x", linestyle="--", alpha=0.3)
 plt.tight_layout()
 plt.show()
 
-# Print results
-print(driver_avg[
-    ["Driver", "Team", "Starting Grid", "Position", "Change"]
-])
+
+
 
 
 ###Graph 3, circuits and teams, average finishing position
@@ -323,8 +321,7 @@ consistent_teams = team_years[
     team_years == len(Seasons)
 ].index
 
-print("Consistent teams:")
-print(consistent_teams.tolist())
+
 
 # Find circuits appearing in every season
 track_years = (
@@ -336,8 +333,6 @@ consistent_tracks = track_years[
     track_years == len(Seasons)
 ].index
 
-print("Consistent circuits:")
-print(consistent_tracks.tolist())
 
 # Keep only consistent teams and circuits
 races3 = races3[
@@ -493,7 +488,7 @@ ax3.tick_params(
 plt.tight_layout()
 plt.show()
 
-print(heatmap3.round(1))
+
 
 
 
@@ -546,6 +541,29 @@ plt.tight_layout()
 # Display both graphs
 plt.show()
 
-# Print team rankings
-print("Team Rankings:")
-print((team_ranking * 100).round(2))
+
+
+
+if __name__ == "__main__":
+    #Graph 1: Top 5 Finishing Percentage by Driver and Team
+    print(driver_stats)
+
+    #Graph 2: Average Starting Grid vs Finishing Position
+    print("Number of drivers:", len(driver_avg))
+    print(driver_avg[
+    ["Driver", "Team", "Starting Grid", "Position", "Change"]
+])
+    # Print results
+
+    #Graph 3: Consistent Teams and Circuits (2022-2026)
+    print("Consistent teams:")
+    print(consistent_teams.tolist())
+    print("Consistent circuits:")
+    print(consistent_tracks.tolist())
+    print(heatmap3.round(1))
+
+    #Graph 4: Overall Team Performance Bar Chart
+     #Print team rankings
+    print("Team Rankings:")
+
+    print((team_ranking * 100).round(2))
