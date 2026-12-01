@@ -3,9 +3,9 @@ import graphs
 import Base_line_starting_Grid
 ## Main menu for the program
 def main_menu():
-    print("\n========================")
+    print("\n==================================================")
     print("Welcome to the F1 Top-5 Finishes Analysis Program!")
-    print("========================")
+    print("==================================================")
 
     print("1. Driver Statistics")
     print("2. Team Statistics")
