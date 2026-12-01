@@ -2,6 +2,10 @@ from matplotlib.colors import LinearSegmentedColormap
 import pandas as pd 
 import matplotlib.pyplot as plt
 import numpy as np
+import os
+
+#create a folder to save the images
+os.makedirs("figures", exists_ok=True)
 
 folder = "F1 Prediction data Folder/"
 
@@ -569,3 +573,8 @@ if __name__ == "__main__":
     print((team_ranking * 100).round(2))
 
     plt.show()
+#Saving Figures
+fig1.savefig("figures/driver_heatmap.png", dpi=200)
+fig2.savefig("figures/starting_vs_finishing.png", dpi=200)
+fig3.savefig("figures/circuit_heatmap.png", dpi=200)
+fig4.savefig("figures/team_performance.png", dpi=200)
