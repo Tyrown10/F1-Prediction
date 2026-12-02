@@ -3,6 +3,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
 import os
+from matplotlib.lines import Line2D
 
 #create a folder to save the images
 os.makedirs("figures", exist_ok=True)
@@ -643,6 +644,336 @@ plt.tight_layout()
 plt.show()
 
 
+### Graph 5: Historical Team Performance Line Chart
+
+from matplotlib.lines import Line2D
+
+# Separate copy of the original race data
+races5 = races.copy()
+
+# Seasons to compare
+Seasons = [2022, 2023, 2024, 2025, 2026]
+
+races5 = races5[
+    races5["Year"].isin(Seasons)
+].copy()
+
+# Standardize team names
+team_names5 = {
+    "Racing Bulls": r"Alpha\s*Tauri|Racing Bulls|\bRB\b",
+    "Red Bull": r"Red Bull",
+    "Ferrari": r"Ferrari",
+    "Mercedes": r"Mercedes",
+    "McLaren": r"McLaren",
+    "Aston Martin": r"Aston Martin",
+    "Alpine": r"Alpine",
+    "Williams": r"Williams",
+    "Haas": r"Haas",
+    "Sauber / Audi": r"Sauber|Alfa Romeo|Audi",
+    "Cadillac": r"Cadillac"
+}
+
+# Match different team names across seasons
+original_names5 = races5["Team"].str.strip()
+
+races5["Team"] = original_names5
+
+for team, pattern in team_names5.items():
+
+    mask = original_names5.str.contains(
+        pattern,
+        case=False,
+        regex=True,
+        na=False
+    )
+
+    races5.loc[mask, "Team"] = team
+
+# Identify consistent and non-consistent teams
+team_years5 = races5.groupby("Team")["Year"].nunique()
+
+consistent_teams5 = team_years5[
+    team_years5 == len(Seasons)
+].index
+
+non_consistent_teams5 = team_years5[
+    team_years5 < len(Seasons)
+].index
+
+# Convert finishing positions to numeric values
+races5["Position"] = pd.to_numeric(
+    races5["Position"],
+    errors="coerce"
+)
+
+# Keep valid race results
+races5 = races5.dropna(
+    subset=["Team", "Position"]
+)
+
+races5 = races5[
+    races5["Position"] >= 1
+].copy()
+
+# Mark Top 5 finishes
+races5["Top5"] = (
+    races5["Position"].between(1, 5)
+).astype(int)
+
+# Calculate Top 5 percentage for each team and season
+team_performance5 = (
+    races5.groupby(["Year", "Team"])["Top5"]
+    .mean() * 100
+)
+
+# Create table containing teams and seasons
+line_data5 = team_performance5.unstack()
+
+# Include all seasons and all participating teams
+line_data5 = line_data5.reindex(
+    index=Seasons,
+    columns=team_years5.index
+)
+
+# Number of teams
+teams5 = line_data5.columns
+n_teams = len(teams5)
+
+# Determine the number of rows and columns
+n_cols = 3
+n_rows = int(np.ceil(n_teams / n_cols))
+
+# Create individual graphs for each team
+fig5, axes5 = plt.subplots(
+    n_rows,
+    n_cols,
+    figsize=(15, 3.5 * n_rows),
+    sharex=True,
+    sharey=True,
+    squeeze=False
+)
+
+# Convert axes into a one-dimensional array
+axes5 = axes5.flatten()
+
+# Assign team-inspired colors
+team_colors5 = {
+    "Red Bull": "#3671C6",
+    "Ferrari": "#E80020",
+    "McLaren": "#FF8000",
+    "Mercedes": "#20B2AA",
+    "Aston Martin": "#229971",
+    "Williams": "#64C4FF",
+    "Alpine": "#FF87BC",
+    "Haas": "#808080",
+    "Racing Bulls": "#6692FF",
+    "Sauber / Audi": "#52B252",
+    "Cadillac": "#333333"
+}
+
+# Plot each team separately
+for i, team in enumerate(teams5):
+
+    ax5 = axes5[i]
+
+    # Distinguish consistent and non-consistent teams
+    if team in consistent_teams5:
+        line_style = "-"
+        status = "Consistent"
+    else:
+        line_style = "--"
+        status = "Non-consistent"
+
+    # Get team color
+    color = team_colors5.get(team, "gray")
+
+    # Plot team performance without markers
+    ax5.plot(
+        line_data5.index,
+        line_data5[team],
+        color=color,
+        linestyle=line_style,
+        linewidth=2.5
+    )
+
+    # Assign markers based on annual performance
+    for year, value in line_data5[team].items():
+
+        # Only plot seasons with valid results
+        if pd.notna(value):
+
+            # Filled circle: at least one Top 5 finish
+            if value > 0:
+                marker_color = color
+
+            # Empty circle: no Top 5 finishes
+            else:
+                marker_color = "white"
+
+            # Plot marker
+            ax5.scatter(
+                year,
+                value,
+                marker="o",
+                s=55,
+                facecolors=marker_color,
+                edgecolors=color,
+                linewidths=1.8,
+                zorder=3
+            )
+
+            # Display percentage above each marker
+            ax5.annotate(
+                f"{value:.1f}%",
+                (year, value),
+                xytext=(0, 8),
+                textcoords="offset points",
+                ha="center",
+                fontsize=9
+            )
+
+    # Team name and participation status
+    ax5.set_title(
+        f"{team} ({status})",
+        fontweight="bold",
+        fontsize=11
+    )
+
+    # Axis settings
+    ax5.set_xticks(Seasons)
+    ax5.set_xlim(2021.7, 2026.3)
+    ax5.set_ylim(-5, 115)
+    ax5.set_yticks([0, 25, 50, 75, 100])
+
+    # Display axis labels on every subplot
+    ax5.tick_params(
+        labelbottom=True,
+        labelleft=True
+    )
+
+    # Gridlines
+    ax5.grid(
+        linestyle="--",
+        alpha=0.3
+    )
+
+    ax5.set_axisbelow(True)
+
+# Remove unused graphs
+for j in range(n_teams, len(axes5)):
+    fig5.delaxes(axes5[j])
+
+# Overall title
+fig5.suptitle(
+    "F1 Historical Team Performance (2022-2026)",
+    fontsize=18,
+    fontweight="bold"
+)
+
+# Overall axis labels
+fig5.supxlabel(
+    "Season",
+    y=0.15,
+    fontsize=12
+)
+
+fig5.supylabel(
+    "Top 5 Finish Percentage (%)",
+    fontsize=12
+)
+
+# Create custom legend
+legend_elements5 = [
+
+    # Solid line: consistent teams
+    Line2D(
+        [0], [0],
+        color="black",
+        linestyle="-",
+        linewidth=2.5,
+        label="Consistent Team (All 5 Seasons)"
+    ),
+
+    # Dashed line: non-consistent teams
+    Line2D(
+        [0], [0],
+        color="black",
+        linestyle="--",
+        linewidth=2.5,
+        label="Non-Consistent Team (Fewer Than 5 Seasons)"
+    ),
+
+    # Filled circle: at least one Top 5 finish
+    Line2D(
+        [0], [0],
+        color="black",
+        marker="o",
+        markerfacecolor="black",
+        linestyle="None",
+        markersize=7,
+        label="At Least One Top 5 Race Finish"
+    ),
+
+    # Empty circle: no Top 5 finishes
+    Line2D(
+        [0], [0],
+        color="black",
+        marker="o",
+        markerfacecolor="white",
+        markeredgewidth=1.5,
+        linestyle="None",
+        markersize=7,
+        label="No Top 5 Race Finishes"
+    )
+]
+
+# Create ONE shared legend for all team graphs
+fig5.legend(
+    handles=legend_elements5,
+    loc="lower center",
+    bbox_to_anchor=(0.5, 0.045),
+    ncol=2,
+    fontsize=10,
+    title="Graph Legend",
+    title_fontsize=12,
+    frameon=True,
+    columnspacing=2.5,
+    labelspacing=0.8
+)
+
+# Additional information for the reader
+fig5.text(
+    0.5, 0.025,
+    "Missing markers indicate no available valid race results.",
+    ha="center",
+    fontsize=10,
+    color="dimgray"
+)
+
+# Explain how percentages are calculated
+fig5.text(
+    0.5, 0.01,
+    "Top 5 Percentage = Top 5 finishes / Valid driver race results x 100",
+    ha="center",
+    fontsize=10,
+    color="dimgray"
+)
+
+# Adjust layout to leave room for the legend
+fig5.tight_layout(
+    rect=[0.03, 0.18, 0.99, 0.95]
+)
+
+# Save the graph
+fig5.savefig(
+    "figures/historical_team_performance.png",
+    dpi=200,
+    bbox_inches="tight"
+)
+
+# Display the graph
+plt.show()
+
 
 if __name__ == "__main__":
     #Graph 1: Top 5 Finishing Percentage by Driver and Team
@@ -668,7 +999,21 @@ if __name__ == "__main__":
 
     print((team_ranking * 100).round(2))
 
-    plt.show()
+    #Graph 5: Historical Team Performance Line Chart
+    # Graph 5: Historical Team Performance
+
+print("Total teams:", n_teams)
+
+print("Consistent teams:")
+print(consistent_teams5.tolist())
+
+print("Non-consistent teams:")
+print(non_consistent_teams5.tolist())
+
+print("Yearly Team Performance:")
+print(line_data5.round(2))
+
+plt.show()
 
 
 #Saving Figures
@@ -676,3 +1021,4 @@ fig.savefig("figures/driver_heatmap.png", dpi=200)
 fig2.savefig("figures/starting_vs_finishing.png", dpi=200)
 fig3.savefig("figures/circuit_heatmap.png", dpi=200)
 fig4.savefig("figures/team_performance.png", dpi=200)
+fig5.savefig("figures/historical_team_performance.png", dpi=200, bbox_inches="tight")
