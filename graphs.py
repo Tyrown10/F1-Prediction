@@ -494,8 +494,6 @@ plt.show()
 
 
 
-
-
 ### Graph 4: Overall Team Performance Bar Chart
 
 # Use the same team ranking from Graph 3
@@ -547,7 +545,6 @@ plt.show()
 
 
 
-
 if __name__ == "__main__":
     #Graph 1: Top 5 Finishing Percentage by Driver and Team
     print(driver_stats)
@@ -573,6 +570,8 @@ if __name__ == "__main__":
     print((team_ranking * 100).round(2))
 
     plt.show()
+
+
 #Saving Figures
 fig.savefig("figures/driver_heatmap.png", dpi=200)
 fig2.savefig("figures/starting_vs_finishing.png", dpi=200)
