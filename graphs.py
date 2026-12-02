@@ -152,10 +152,16 @@ races2 = races2[
     races2["Driver"].isin(top_drivers)
 ].copy()
 
-# Calculate average finishing positions for each driver
-driver_avg = driver_avg.sort_values(
-    "Position", ascending=True
-).reset_index(drop=True)
+
+# Define driver_avg
+driver_avg = (
+    races2.groupby("Driver")[
+        ["Starting Grid", "Position"]
+    ]
+    .mean()
+    .reset_index()
+)
+
 
 
 # Find each driver's most recent team
@@ -165,6 +171,7 @@ latest_teams = (
     [["Driver", "Team"]]
 )
 
+#Combine driver averages with their teams
 driver_avg = driver_avg.merge(
     latest_teams, on="Driver", how="left"
 )
@@ -174,6 +181,11 @@ driver_avg["Change"] = (
     driver_avg["Starting Grid"] -
     driver_avg["Position"]
 )
+
+# Sort by best average finishing position
+driver_avg = driver_avg.sort_values(
+    "Position", ascending=True
+).reset_index(drop=True)
 
 # Sort drivers by team
 driver_avg = driver_avg.sort_values(
