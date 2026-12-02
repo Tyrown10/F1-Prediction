@@ -975,6 +975,225 @@ fig5.savefig(
 plt.show()
 
 
+### Graph 6: Stacked Bar Chart
+### Consistent Team Finishing Position Distribution
+
+# Separate copy of the standardized race data
+races6 = races5.copy()
+
+# Keep only teams that participated in all five seasons
+races6 = races6[
+    races6["Team"].isin(consistent_teams5)
+].copy()
+
+# Keep valid finishing positions
+races6 = races6.dropna(
+    subset=["Team", "Position"]
+)
+
+races6 = races6[
+    races6["Position"] >= 1
+].copy()
+
+# Define finishing position categories
+categories6 = [
+    "Podium (P1-P3)",
+    "P4-P5",
+    "P6-P10",
+    "P11+"
+]
+
+# Categorize each finishing position
+races6["Finish_Category"] = pd.cut(
+    races6["Position"],
+    bins=[0, 3, 5, 10, np.inf],
+    labels=categories6
+)
+
+# Count finishing results for each team and category
+finish_counts6 = pd.crosstab(
+    races6["Team"],
+    races6["Finish_Category"]
+)
+
+# Make sure all categories are included
+finish_counts6 = finish_counts6.reindex(
+    columns=categories6,
+    fill_value=0
+)
+
+# Convert counts into percentages
+finish_percent6 = (
+    finish_counts6.div(
+        finish_counts6.sum(axis=1),
+        axis=0
+    ) * 100
+)
+
+# Calculate overall Top 5 percentage for ranking
+top5_ranking6 = (
+    finish_percent6["Podium (P1-P3)"] +
+    finish_percent6["P4-P5"]
+)
+
+# Sort teams by highest Top 5 percentage
+team_order6 = top5_ranking6.sort_values(
+    ascending=False
+).index
+
+finish_percent6 = finish_percent6.reindex(
+    team_order6
+)
+
+# Create graph
+fig6, ax6 = plt.subplots(figsize=(14, 8))
+
+# Forest green to light green color scheme
+colors6 = [
+    "#0B3D0B",  # Dark forest green: Podium
+    "#228B22",  # Forest green: P4-P5
+    "#81B29A",  # Sage green: P6-P10
+    "#DDEEDB"   # Light green: P11+
+]
+
+# Starting position for each stacked bar
+left6 = np.zeros(len(finish_percent6))
+
+# Plot each finishing position category
+for i, category in enumerate(categories6):
+
+    values = finish_percent6[category].values
+
+    bars = ax6.barh(
+        finish_percent6.index,
+        values,
+        left=left6,
+        color=colors6[i],
+        edgecolor="white",
+        linewidth=0.8,
+        height=0.7,
+        label=category
+    )
+
+    # Display percentages inside each section
+    for j, value in enumerate(values):
+
+        # Avoid cluttering very small sections
+        if value >= 5:
+
+            # White text on darker greens
+            # Black text on lighter greens
+            if i < 2:
+                text_color = "white"
+            else:
+                text_color = "black"
+
+            ax6.text(
+                left6[j] + value / 2,
+                j,
+                f"{value:.1f}%",
+                ha="center",
+                va="center",
+                fontsize=10,
+                fontweight="bold",
+                color=text_color
+            )
+
+    # Move the starting position for the next category
+    left6 += values
+
+# Best-performing team at the top
+ax6.invert_yaxis()
+
+# Axis labels
+ax6.set_xlabel(
+    "Percentage of Valid Driver Race Results (%)",
+    fontsize=11
+)
+
+ax6.set_ylabel(
+    "F1 Teams",
+    fontsize=11
+)
+
+# Graph title
+ax6.set_title(
+    "F1 Consistent Teams: Finishing Position Distribution "
+    "(2022-2026)",
+    fontsize=15,
+    fontweight="bold"
+)
+
+# Axis settings
+ax6.set_xlim(0, 100)
+ax6.set_xticks(np.arange(0, 101, 10))
+
+# Display percentage symbols on the x-axis
+ax6.set_xticklabels(
+    [f"{i}%" for i in range(0, 101, 10)]
+)
+
+# Gridlines
+ax6.grid(
+    axis="x",
+    linestyle="--",
+    alpha=0.3
+)
+
+ax6.set_axisbelow(True)
+
+# Create shared legend
+ax6.legend(
+    title="Finishing Position Categories",
+    loc="upper center",
+    bbox_to_anchor=(0.5, -0.12),
+    ncol=4,
+    fontsize=10,
+    title_fontsize=11,
+    frameon=True
+)
+
+# Additional information for the reader
+fig6.text(
+    0.5, 0.045,
+    "Only teams participating in all five seasons are included.",
+    ha="center",
+    fontsize=10,
+    color="dimgray"
+)
+
+fig6.text(
+    0.5, 0.025,
+    "Teams are ranked by their overall Top 5 finish percentage.",
+    ha="center",
+    fontsize=10,
+    color="dimgray"
+)
+
+fig6.text(
+    0.5, 0.005,
+    "Percentages below 5% are not labeled to avoid clutter.",
+    ha="center",
+    fontsize=10,
+    color="dimgray"
+)
+
+# Adjust layout
+fig6.tight_layout(
+    rect=[0.02, 0.12, 0.98, 0.98]
+)
+
+# Save the graph
+fig6.savefig(
+    "figures/team_finishing_distribution.png",
+    dpi=200,
+    bbox_inches="tight"
+)
+
+# Display graph
+plt.show()
+
+
 if __name__ == "__main__":
     #Graph 1: Top 5 Finishing Percentage by Driver and Team
     print(driver_stats)
@@ -1010,7 +1229,16 @@ if __name__ == "__main__":
 
     print("Yearly Team Performance:")
     print(line_data5.round(2))
+    
+    # Graph 6: Consistent Team Finishing Distribution
+    print("Finishing Position Counts:")
+    print(finish_counts6)
 
+    print("Finishing Position Percentages:")
+    print(finish_percent6.round(2))
+
+    print("Total Percentage for Each Team:")
+    print(finish_percent6.sum(axis=1).round(2))
     plt.show()
 
 
@@ -1020,3 +1248,4 @@ fig2.savefig("figures/starting_vs_finishing.png", dpi=200)
 fig3.savefig("figures/circuit_heatmap.png", dpi=200)
 fig4.savefig("figures/team_performance.png", dpi=200)
 fig5.savefig("figures/historical_team_performance.png", dpi=200, bbox_inches="tight")
+fig6.savefig("figures/team_finishing_distribution.png", dpi=200, bbox_inches="tight")
