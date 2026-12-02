@@ -135,6 +135,12 @@ elif choice == "Graphs":
     st.subheader("Overall Team Performance")
     st.image("figures/team_performance.png")
 
+    st.subheader("F1 Historical Team Performance")
+    st.image("figures/historical_team_performance.png")
+
+    st.subheader("Finishing Position Distribution")
+    st.image("figures/team_finishing_distribution.png")
+
 #To run program, use the command: python -m streamlit run app.py in bash terminal.
 ##  Then click the link that appears in the terminal to open the program in your browser.
 ###To exit the program, press Ctrl+C in the terminal.
