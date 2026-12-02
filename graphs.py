@@ -1001,19 +1001,17 @@ if __name__ == "__main__":
 
     #Graph 5: Historical Team Performance Line Chart
     # Graph 5: Historical Team Performance
+    print("Total teams:", n_teams)
+    print("Consistent teams:")
+    print(consistent_teams5.tolist())
 
-print("Total teams:", n_teams)
+    print("Non-consistent teams:")
+    print(non_consistent_teams5.tolist())
 
-print("Consistent teams:")
-print(consistent_teams5.tolist())
+    print("Yearly Team Performance:")
+    print(line_data5.round(2))
 
-print("Non-consistent teams:")
-print(non_consistent_teams5.tolist())
-
-print("Yearly Team Performance:")
-print(line_data5.round(2))
-
-plt.show()
+    plt.show()
 
 
 #Saving Figures
