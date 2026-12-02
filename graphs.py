@@ -109,6 +109,7 @@ plt.show()
 
 
 ###Graph 2 Dumbbel graph, starting and finishing positions, gained or lost
+#This graph shows the 22 drivers with the most race results and their average starting grid and finishing position, along with the average positions gained or lost.
 
 ### Graph 2: Dumbbell Chart
 # Starting Grid vs Finishing Position
@@ -126,26 +127,36 @@ races2 = races2[
     (races2["Position"] >= 1)
 ].copy()
 
-# Select 22 drivers with the most race results
+# Find drivers who participated in every season
+driver_years = races2.groupby("Driver")["Year"].nunique()
+
+consistent_drivers = driver_years[
+    driver_years == len(Seasons)
+].index
+
+# Keep only consistent drivers
+races2 = races2[
+    races2["Driver"].isin(consistent_drivers)
+].copy()
+
+# Select the top 10 based on average finishing position
 top_drivers = (
-    races2.groupby("Driver")
-    .size()
-    .nlargest(22)
+    races2.groupby("Driver")["Position"]
+    .mean()
+    .nsmallest(10)
     .index
 )
 
+# Keep only the top 10 drivers
 races2 = races2[
     races2["Driver"].isin(top_drivers)
 ].copy()
 
-# Calculate average positions for each driver
-driver_avg = (
-    races2.groupby("Driver")[
-        ["Starting Grid", "Position"]
-    ]
-    .mean()
-    .reset_index()
-)
+# Calculate average finishing positions for each driver
+driver_avg = driver_avg.sort_values(
+    "Position", ascending=True
+).reset_index(drop=True)
+
 
 # Find each driver's most recent team
 latest_teams = (
@@ -172,7 +183,7 @@ driver_avg = driver_avg.sort_values(
 
 
 # Create graph
-fig2, ax2 = plt.subplots(figsize=(14, 12))
+fig2, ax2 = plt.subplots(figsize=(14, 7))
 
 y = np.arange(len(driver_avg))
 
@@ -236,7 +247,7 @@ ax2.set_xlabel("Average Grid / Finishing Position")
 ax2.set_ylabel("F1 Drivers")
 
 ax2.set_title(
-    f"F1 Starting vs Finishing Position "
+    f"F1 Top 10 Consistent Drivers: Starting vs Finishing Position "
     f"({min(Seasons)}-{max(Seasons)})"
 )
 
