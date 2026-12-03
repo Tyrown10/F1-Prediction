@@ -591,7 +591,7 @@ for i in range(len(display_heatmap3.index)):
         if pd.notna(value):
 
             # White text on darker purple
-            if value >= 60:
+            if value >= 50:
                 text_color = "white"
             else:
                 text_color = "black"
@@ -854,7 +854,6 @@ plt.show()
 
 ### Graph 5: Historical Team Performance Line Chart
 
-from matplotlib.lines import Line2D
 
 # Separate copy of the original race data
 races5 = races.copy()
