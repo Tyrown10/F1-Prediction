@@ -5,6 +5,11 @@ import numpy as np
 import os
 from matplotlib.lines import Line2D
 
+# Set white backgrounds for all figures
+plt.rcParams["figure.facecolor"] = "white"
+plt.rcParams["axes.facecolor"] = "white"
+plt.rcParams["savefig.facecolor"] = "white"
+
 #create a folder to save the images
 os.makedirs("figures", exist_ok=True)
 
@@ -180,8 +185,24 @@ ax.set_ylabel("Teams")
 print("Consistent teams:", teams)
 print("Total consistent teams:", len(teams))
 
+# Figure 1 caption
+fig.text(
+    0.5, 0.025,
+    "Figure 1. Top 5 finish percentages for the two highest-performing drivers\n"
+    "from each consistent F1 team (2022-2026).\n"
+    "Darker blue indicates a higher Top 5 finish percentage.",
+    ha="center",
+    va="bottom",
+    fontsize=11,
+    color="black"
+)
+
+# Reserve space for the caption
+fig.tight_layout(rect=[0.02, 0.15, 0.98, 0.98])
+
+
 plt.tight_layout()
-plt.show()
+
 
 
 
@@ -355,7 +376,21 @@ ax2.legend(loc="upper left")
 ax2.grid(axis="x", linestyle="--", alpha=0.3)
 
 plt.tight_layout()
-plt.show()
+
+# Figure 2 caption
+fig2.text(
+    0.5, 0.02,
+    "Figure 2. Average starting and finishing positions of the ten best-performing\n"
+    "consistent drivers. Green indicates positions gained, while red indicates positions lost.",
+    ha="center",
+    va="bottom",
+    fontsize=10,
+    color="black"
+)
+
+fig2.tight_layout(rect=[0, 0.10, 1, 1])
+
+#plt.show()
 
 
 
@@ -747,11 +782,12 @@ legend_elements3 = [
     )
 ]
 
+# Display graph
 # Add legend below graph
 fig3.legend(
     handles=legend_elements3,
     loc="lower center",
-    bbox_to_anchor=(0.5, 0.075),
+    bbox_to_anchor=(0.5, 0.18),
     ncol=3,
     fontsize=10,
     frameon=True,
@@ -760,7 +796,7 @@ fig3.legend(
 
 # Additional information
 fig3.text(
-    0.5, 0.045,
+    0.5, 0.145,
     "Teams are ranked by overall Top 5 finish percentage.",
     ha="center",
     fontsize=10,
@@ -768,7 +804,7 @@ fig3.text(
 )
 
 fig3.text(
-    0.5, 0.025,
+    0.5, 0.115,
     "Circuits are ordered by the number of teams "
     "achieving at least one Top 5 finish.",
     ha="center",
@@ -777,7 +813,7 @@ fig3.text(
 )
 
 fig3.text(
-    0.5, 0.005,
+    0.5, 0.085,
     "Only teams and circuits appearing in all five seasons "
     "are included.",
     ha="center",
@@ -785,20 +821,25 @@ fig3.text(
     color="dimgray"
 )
 
-# Adjust layout
+# Figure 3 caption
+fig3.text(
+    0.5, 0.015,
+    "Figure 3. Top 5 finish percentages for consistent F1 teams across consistent circuits.\n"
+    "Darker purple indicates better performance, while gold outlines highlight the best teams.",
+    ha="center",
+    va="bottom",
+    fontsize=11,
+    color="black"
+)
+
+# Increase figure height
+fig3.set_size_inches(width3, height3 + 3)
+
+# Reserve space for legend and caption
 fig3.tight_layout(
-    rect=[0.02, 0.17, 0.98, 0.98]
+    rect=[0.02, 0.30, 0.98, 0.98]
 )
 
-# Save graph
-fig3.savefig(
-    "figures/circuit_heatmap.png",
-    dpi=200,
-    bbox_inches="tight"
-)
-
-# Display graph
-plt.show()
 
 
 
@@ -848,8 +889,21 @@ ax4.set_axisbelow(True)
 
 plt.tight_layout()
 
+# Figure 4 caption
+fig4.text(
+    0.5, 0.02,
+    "Figure 4. Overall Top 5 finish percentages for consistent F1 teams across\n"
+    "consistent circuits (2022-2026), ranked from highest to lowest performance.",
+    ha="center",
+    va="bottom",
+    fontsize=10,
+    color="black"
+)
+
+fig4.tight_layout(rect=[0, 0.08, 1, 1])
+
 # Display both graphs
-plt.show()
+#plt.show()
 
 
 ### Graph 5: Historical Team Performance Line Chart
@@ -1078,9 +1132,10 @@ fig5.suptitle(
 )
 
 # Overall axis labels
+# Overall axis labels
 fig5.supxlabel(
     "Season",
-    y=0.15,
+    y=0.24,
     fontsize=12
 )
 
@@ -1088,6 +1143,7 @@ fig5.supylabel(
     "Top 5 Finish Percentage (%)",
     fontsize=12
 )
+
 
 # Create custom legend
 legend_elements5 = [
@@ -1133,12 +1189,11 @@ legend_elements5 = [
         label="No Top 5 Race Finishes"
     )
 ]
-
-# Create ONE shared legend for all team graphs
+# Shared legend
 fig5.legend(
     handles=legend_elements5,
     loc="lower center",
-    bbox_to_anchor=(0.5, 0.045),
+    bbox_to_anchor=(0.5, 0.12),
     ncol=2,
     fontsize=10,
     title="Graph Legend",
@@ -1148,27 +1203,41 @@ fig5.legend(
     labelspacing=0.8
 )
 
-# Additional information for the reader
+# Additional information
 fig5.text(
-    0.5, 0.025,
+    0.5, 0.09,
     "Missing markers indicate no available valid race results.",
     ha="center",
     fontsize=10,
     color="dimgray"
 )
 
-# Explain how percentages are calculated
 fig5.text(
-    0.5, 0.01,
+    0.5, 0.065,
     "Top 5 Percentage = Top 5 finishes / Valid driver race results x 100",
     ha="center",
     fontsize=10,
     color="dimgray"
 )
 
-# Adjust layout to leave room for the legend
+# Figure 5 caption
+fig5.text(
+    0.5, 0.015,
+    "Figure 5. Annual Top 5 finish percentages showing changes in team performance\n"
+    "from 2022 to 2026. Solid lines represent teams participating in all five seasons,\n"
+    "while dashed lines represent teams participating in fewer seasons.",
+    ha="center",
+    va="bottom",
+    fontsize=11,
+    color="black"
+)
+
+# Adjust figure size
+fig5.set_size_inches(15, 3 * n_rows + 2)
+
+# Reserve space for axis labels, legend, and caption
 fig5.tight_layout(
-    rect=[0.03, 0.18, 0.99, 0.95]
+    rect=[0.03, 0.28, 0.99, 0.95]
 )
 
 # Save the graph
@@ -1179,7 +1248,19 @@ fig5.savefig(
 )
 
 # Display the graph
-plt.show()
+
+# Figure 5 caption
+fig5.text(
+    0.5, -0.04,
+    "Figure 5. Annual Top 5 finish percentages showing changes in team performance\n"
+    "from 2022 to 2026. Solid lines represent teams that participated in all five seasons,\n"
+    "while dashed lines represent teams that participated in fewer seasons.",
+    ha="center",
+    va="bottom",
+    fontsize=10,
+    color="black"
+)
+
 
 
 ### Graph 6: Stacked Bar Chart
@@ -1335,20 +1416,6 @@ ax6.set_title(
 ax6.set_xlim(0, 100)
 ax6.set_xticks(np.arange(0, 101, 10))
 
-# Display percentage symbols on the x-axis
-ax6.set_xticklabels(
-    [f"{i}%" for i in range(0, 101, 10)]
-)
-
-# Gridlines
-ax6.grid(
-    axis="x",
-    linestyle="--",
-    alpha=0.3
-)
-
-ax6.set_axisbelow(True)
-
 # Create shared legend
 ax6.legend(
     title="Finishing Position Categories",
@@ -1360,9 +1427,9 @@ ax6.legend(
     frameon=True
 )
 
-# Additional information for the reader
+# Additional information
 fig6.text(
-    0.5, 0.045,
+    0.5, 0.13,
     "Only teams participating in all five seasons are included.",
     ha="center",
     fontsize=10,
@@ -1370,7 +1437,7 @@ fig6.text(
 )
 
 fig6.text(
-    0.5, 0.025,
+    0.5, 0.105,
     "Teams are ranked by their overall Top 5 finish percentage.",
     ha="center",
     fontsize=10,
@@ -1378,17 +1445,32 @@ fig6.text(
 )
 
 fig6.text(
-    0.5, 0.005,
+    0.5, 0.08,
     "Percentages below 5% are not labeled to avoid clutter.",
     ha="center",
     fontsize=10,
     color="dimgray"
 )
 
-# Adjust layout
-fig6.tight_layout(
-    rect=[0.02, 0.12, 0.98, 0.98]
+# Figure 6 caption
+fig6.text(
+    0.5, 0.02,
+    "Figure 6. Distribution of finishing positions for consistent F1 teams (2022-2026).\n"
+    "The stacked bars compare how frequently each team finishes in different position categories.",
+    ha="center",
+    va="bottom",
+    fontsize=11,
+    color="black"
 )
+
+# Increase figure height
+fig6.set_size_inches(14, 10)
+
+# Reserve space for legend and caption
+fig6.tight_layout(
+    rect=[0.02, 0.28, 0.98, 0.98]
+)
+
 
 # Save the graph
 fig6.savefig(
@@ -1397,8 +1479,18 @@ fig6.savefig(
     bbox_inches="tight"
 )
 
-# Display graph
-plt.show()
+# Figure 6 caption
+fig6.text(
+    0.5, -0.05,
+    "Figure 6. Distribution of finishing positions for consistent F1 teams (2022-2026).\n"
+    "The stacked bars compare how frequently each team finishes in different position categories.",
+    ha="center",
+    va="bottom",
+    fontsize=10,
+    color="black"
+)
+
+
 
 
 if __name__ == "__main__":
@@ -1449,10 +1541,56 @@ if __name__ == "__main__":
     plt.show()
 
 
-#Saving Figures
-fig.savefig("figures/driver_heatmap.png", dpi=200)
-fig2.savefig("figures/starting_vs_finishing.png", dpi=200)
-fig3.savefig("figures/circuit_heatmap.png", dpi=200)
-fig4.savefig("figures/team_performance.png", dpi=200)
-fig5.savefig("figures/historical_team_performance.png", dpi=200, bbox_inches="tight")
-fig6.savefig("figures/team_finishing_distribution.png", dpi=200, bbox_inches="tight")
+ # Saving Figures
+    # Save all figures at 200 DPI with white backgrounds
+    # and prevent titles, labels, and legends from being cut off
+
+    fig.savefig(
+        "figures/driver_heatmap.png",
+        dpi=200,
+        bbox_inches="tight",
+        facecolor="white"
+    )
+
+    fig2.savefig(
+        "figures/starting_vs_finishing.png",
+        dpi=200,
+        bbox_inches="tight",
+        facecolor="white"
+    )
+
+    fig3.savefig(
+        "figures/circuit_heatmap.png",
+        dpi=200,
+        bbox_inches="tight",
+        facecolor="white"
+    )
+
+    fig4.savefig(
+        "figures/team_performance.png",
+        dpi=200,
+        bbox_inches="tight",
+        facecolor="white"
+    )
+
+    fig5.savefig(
+        "figures/historical_team_performance.png",
+        dpi=200,
+        bbox_inches="tight",
+        facecolor="white"
+    )
+
+    fig6.savefig(
+        "figures/team_finishing_distribution.png",
+        dpi=200,
+        bbox_inches="tight",
+        facecolor="white"
+    )
+
+    print("\nAll six figures have been successfully saved.")
+
+    # Display all figures after saving
+    plt.show()
+
+
+    
