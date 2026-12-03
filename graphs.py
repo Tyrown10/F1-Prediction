@@ -186,15 +186,32 @@ print("Consistent teams:", teams)
 print("Total consistent teams:", len(teams))
 
 # Figure 1 caption
+# Manually reserve space below the heatmap
+fig.subplots_adjust(
+    left=0.15,
+    right=0.90,
+    top=0.94,
+    bottom=0.25
+)
+
+# Figure 1 caption
 fig.text(
-    0.5, 0.025,
+    0.5, 0.06,
     "Figure 1. Top 5 finish percentages for the two highest-performing drivers\n"
     "from each consistent F1 team (2022-2026).\n"
-    "Darker blue indicates a higher Top 5 finish percentage.",
+    "Max Verstappen has the highest Top 5 finish percentage at 86.7%.",
     ha="center",
     va="bottom",
     fontsize=11,
     color="black"
+)
+
+# Save Graph 1
+fig.savefig(
+    "figures/driver_heatmap.png",
+    dpi=200,
+    bbox_inches="tight",
+    facecolor="white"
 )
 
 # Reserve space for the caption
